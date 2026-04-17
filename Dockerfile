@@ -16,6 +16,9 @@ ENV APP_DIR=/var/www
 RUN ln -snf /usr/share/zoneinfo/${TZ} /etc/localtime \
     && echo ${TZ} > /etc/timezone
 
+# Update package list and make keyrings directory
+RUN apt-get update && mkdir -p /etc/apt/keyrings
+
 # Base packages
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -39,10 +42,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libonig-dev \
     libxml2-dev \
     libzip-dev \
-    libcurl4-openssl-dev \
-    apache2 \
-    apache2-utils \
-    libapache2-mod-php${PHP_VERSION} \
+    libcurl4-openssl-dev 
+
+# Add Repositories
+RUN apt-get update && apt-get install -y --no-install-recommends software-properties-common \
+    && add-apt-repository universe \
+    && apt-get update
+
+# Install PHP extensions
+RUN apt-get update && apt-get install -y --no-install-recommends \
     php${PHP_VERSION} \
     php${PHP_VERSION}-cli \
     php${PHP_VERSION}-common \
@@ -62,12 +70,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     php${PHP_VERSION}-xdebug \
     php${PHP_VERSION}-imagick \
     php${PHP_VERSION}-exif \
-    postgresql-client \
-    default-mysql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Apache
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    apache2 \
+    apache2-utils \
+    libapache2-mod-php${PHP_VERSION} \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache modules
 RUN a2enmod rewrite headers expires
+
+# Install database clients
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    postgresql-client \
+    default-mysql-client \
+    && rm -rf /var/lib/apt/lists/*
 
 # Composer
 RUN curl -fsSL https://getcomposer.org/installer \
@@ -86,10 +105,10 @@ RUN mkdir -p /etc/apt/keyrings \
 
 # Non-root user
 RUN if ! getent group ${USER_GROUP} >/dev/null; then \
-        groupadd -g 1337 ${USER_GROUP}; \
+    groupadd -g 1337 ${USER_GROUP}; \
     fi \
     && if ! id -u ${USER_NAME} >/dev/null 2>&1; then \
-        useradd -ms /bin/bash --no-user-group -g ${USER_GROUP} -u 1337 ${USER_NAME}; \
+    useradd -ms /bin/bash --no-user-group -g ${USER_GROUP} -u 1337 ${USER_NAME}; \
     fi
 
 # Workdir

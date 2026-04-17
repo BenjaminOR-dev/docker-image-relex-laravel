@@ -1,6 +1,6 @@
-# Laravel 12 Dev Image (PHP 8.3 + Node 20)
+# Relex Laravel 12 Dev Image (PHP 8.3 + Node 20)
 
-Imagen Docker personalizada para desarrollo con Laravel 12.
+Imagen Docker personalizada para RELEX con Laravel 12 para desarrollo local.
 
 Incluye Apache, PHP 8.3, Node.js 20, Composer, Xdebug, soporte LDAP, scheduler de Laravel (cron) y configuración lista para usarse en proyectos reales.
 
