@@ -1,6 +1,5 @@
 FROM ubuntu:24.04
 
-ARG WWWGROUP=1000
 ARG TIMEZONE=UTC
 ARG PHP_VERSION=8.3
 ARG NODE_VERSION=20
@@ -86,8 +85,12 @@ RUN mkdir -p /etc/apt/keyrings \
     && rm -rf /var/lib/apt/lists/*
 
 # Non-root user
-RUN groupadd --force -g ${WWWGROUP} ${USER_GROUP} \
-    && useradd -ms /bin/bash --no-user-group -g ${USER_GROUP} -u 1000 ${USER_NAME}
+RUN if ! getent group ${USER_GROUP} >/dev/null; then \
+        groupadd -g 1337 ${USER_GROUP}; \
+    fi \
+    && if ! id -u ${USER_NAME} >/dev/null 2>&1; then \
+        useradd -ms /bin/bash --no-user-group -g ${USER_GROUP} -u 1337 ${USER_NAME}; \
+    fi
 
 # Workdir
 WORKDIR ${APP_DIR}
