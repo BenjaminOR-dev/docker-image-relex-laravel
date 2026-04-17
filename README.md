@@ -36,7 +36,7 @@ Incluye Apache, PHP 8.3, Node.js 20, Composer, Xdebug, soporte LDAP, Supervisor 
 ## Build de la imagen
 
 ```bash
-docker build -t benjaminordev/laravel:12-php8.3-node20-dev .
+docker build -t benjaminordev/relex-laravel:12-dev .
 ```
 
 ## Uso con docker-compose
@@ -44,7 +44,7 @@ docker build -t benjaminordev/laravel:12-php8.3-node20-dev .
 ```yaml
 services:
   app:
-    image: benjaminordev/laravel:12-php8.3-node20-dev
+    image: benjaminordev/relex-laravel:12-dev
     ports:
       - "8000:80"
     volumes:
