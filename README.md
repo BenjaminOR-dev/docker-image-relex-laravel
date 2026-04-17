@@ -60,15 +60,27 @@ services:
       - "host.docker.internal:host-gateway"
 ```
 
+## Variables de entorno principales
+
+| Variable | Valor recomendado | Descripción |
+| --- | --- | --- |
+| WWWUSER | 1000 | UID del usuario dentro del contenedor |
+| WWWGROUP | 1000 | GID del grupo dentro del contenedor |
+| TZ | America/Mexico_City | Timezone del sistema y PHP |
+| XDEBUG_MODE | off | Desactiva Xdebug para trabajo diario |
+| XDEBUG_CLIENT_HOST | host.docker.internal | Host del cliente de depuración |
+| XDEBUG_CLIENT_PORT | 9003 | Puerto de Xdebug |
+
+Para activar el modo de depuración:
+
+```bash
+XDEBUG_MODE=develop,debug
+```
+
+
 Los ejemplos de esta guía asumen que el servicio se llama `laravel`.
 
 ## Comandos útiles
-
-### Levantar la imagen
-
-```bash
-docker compose up -d --build
-```
 
 ### Ver logs del contenedor
 
@@ -191,23 +203,6 @@ docker run --rm -it \
   -v $(pwd):/var/www \
   benjaminordev/relex-laravel:12-dev \
   php artisan about
-```
-
-## Variables de entorno principales
-
-| Variable | Valor recomendado | Descripción |
-| --- | --- | --- |
-| WWWUSER | 1000 | UID del usuario dentro del contenedor |
-| WWWGROUP | 1000 | GID del grupo dentro del contenedor |
-| TZ | America/Mexico_City | Timezone del sistema y PHP |
-| XDEBUG_MODE | off | Desactiva Xdebug para trabajo diario |
-| XDEBUG_CLIENT_HOST | host.docker.internal | Host del cliente de depuración |
-| XDEBUG_CLIENT_PORT | 9003 | Puerto de Xdebug |
-
-Para activar el modo de depuración:
-
-```bash
-XDEBUG_MODE=develop,debug
 ```
 
 ## Scheduler de Laravel
