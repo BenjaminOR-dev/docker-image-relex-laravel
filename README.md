@@ -24,16 +24,18 @@ Incluye Apache, PHP 8.3, Node.js 20, Composer, Xdebug, soporte LDAP, scheduler d
 
 ## Estructura
 
+```
 .
-├── Dockerfile  
-├── entrypoint.sh  
-├── apache.conf  
-├── php.ini  
-├── xdebug.ini  
-├── supervisord.conf  
-├── cronfile  
-├── .dockerignore  
-└── README.md  
+├── Dockerfile
+├── entrypoint.sh
+├── apache.conf
+├── php.ini
+├── xdebug.ini
+├── supervisord.conf
+├── cronfile
+├── .dockerignore
+└── README.md
+```
 
 ---
 
