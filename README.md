@@ -1,30 +1,26 @@
-# Relex Laravel 12 Dev Image (PHP 8.3 + Node 20)
+# RELEX Laravel 12 Dev Image
 
-Imagen Docker personalizada para RELEX con Laravel 12 para desarrollo local.
+Imagen Docker personalizada para RELEX, orientada a desarrollo local con Laravel 12.
 
-Incluye Apache, PHP 8.3, Node.js 20, Composer, Xdebug, soporte LDAP, scheduler de Laravel (cron) y configuración lista para usarse en proyectos reales.
-
----
+Incluye Apache, PHP 8.3, Node.js 20, Composer, Xdebug, soporte LDAP, Supervisor y cron para el scheduler de Laravel.
 
 ## Características
 
 - Ubuntu 24.04
 - PHP 8.3
-- Apache (mod_php)
-- Node.js 20 + npm
+- Apache con mod_php
+- Node.js 20 y npm
 - Composer
-- Xdebug configurable
-- Soporte LDAP (php-ldap)
-- Supervisor (manejo de procesos)
-- Cron integrado para schedule:run
-- Timezone dinámico por variable de entorno
-- UID/GID dinámico para evitar problemas de permisos
+- Xdebug configurable por variables de entorno
+- Soporte LDAP con php-ldap
+- Supervisor para manejo de procesos
+- Cron integrado para ejecutar schedule:run
+- Timezone dinámico mediante la variable TZ
+- UID y GID dinámicos para evitar problemas de permisos con volúmenes montados
 
----
+## Estructura del proyecto
 
-## Estructura
-
-```
+```text
 .
 ├── Dockerfile
 ├── entrypoint.sh
@@ -37,15 +33,11 @@ Incluye Apache, PHP 8.3, Node.js 20, Composer, Xdebug, soporte LDAP, scheduler d
 └── README.md
 ```
 
----
-
-## Build
+## Build de la imagen
 
 ```bash
 docker build -t benjaminordev/laravel:12-php8.3-node20-dev .
 ```
-
----
 
 ## Uso con docker-compose
 
@@ -68,74 +60,56 @@ services:
       - "host.docker.internal:host-gateway"
 ```
 
----
+## Variables de entorno principales
 
-## Scheduler (Laravel)
+| Variable | Valor recomendado | Descripción |
+| --- | --- | --- |
+| WWWUSER | 1000 | UID del usuario dentro del contenedor |
+| WWWGROUP | 1000 | GID del grupo dentro del contenedor |
+| TZ | America/Mexico_City | Timezone del sistema y PHP |
+| XDEBUG_MODE | off | Desactiva Xdebug para trabajo diario |
+| XDEBUG_CLIENT_HOST | host.docker.internal | Host del cliente de depuración |
+| XDEBUG_CLIENT_PORT | 9003 | Puerto de Xdebug |
 
-El contenedor ya incluye cron configurado para ejecutar:
+Para activar el modo de depuración:
+
+```bash
+XDEBUG_MODE=develop,debug
+```
+
+## Scheduler de Laravel
+
+El contenedor ya incluye cron configurado para ejecutar este comando cada minuto:
 
 ```bash
 php artisan schedule:run
 ```
 
-cada minuto.
+## Timezone y permisos
 
----
+La imagen soporta configuración dinámica mediante estas variables:
 
-## Xdebug
-
-Variables:
-
-```
-XDEBUG_MODE=off
-XDEBUG_CLIENT_HOST=host.docker.internal
-XDEBUG_CLIENT_PORT=9003
-```
-
-Para activar debug:
-
-```
-XDEBUG_MODE=develop,debug
-```
-
----
-
-## Timezone
-
-Se configura mediante:
-
-```
+```bash
 TZ=America/Mexico_City
-```
-
----
-
-## Permisos (UID/GID)
-
-```
 WWWUSER=1000
 WWWGROUP=1000
 ```
-
----
 
 ## Entrypoint
 
 La imagen utiliza un entrypoint que:
 
-- Ajusta UID/GID dinámicamente (WWWUSER / WWWGROUP)
+- Ajusta UID y GID dinámicamente
 - Configura el timezone de PHP automáticamente
 - Corrige permisos en /var/www
 - Permite ejecutar comandos personalizados
-- Inicia supervisor (Apache + cron)
+- Inicia Supervisor, Apache y cron
 
-Esto evita problemas de permisos en entornos con volúmenes montados.
-
----
+Esto ayuda a mantener una experiencia de desarrollo predecible con volúmenes montados.
 
 ## Override de configuración
 
-Los archivos de configuración pueden ser sobrescritos desde el proyecto usando volúmenes:
+Los archivos de configuración pueden sobrescribirse desde el proyecto usando volúmenes, por ejemplo:
 
 - apache.conf
 - php.ini
@@ -149,24 +123,18 @@ volumes:
   - ./docker/php.ini:/etc/php/8.3/apache2/conf.d/99-custom.ini
 ```
 
----
-
 ## Notas
 
-- El proyecto Laravel debe montarse en `/var/www`
-- Apache sirve desde `/var/www/public`
-- Si no existe el proyecto, el contenedor sigue funcionando
-
----
+- El proyecto Laravel debe montarse en /var/www
+- Apache sirve contenido desde /var/www/public
+- Si el proyecto aún no existe, el contenedor puede iniciar igualmente
 
 ## Uso previsto
 
-Esta imagen está diseñada únicamente para desarrollo.
+Esta imagen está diseñada únicamente para desarrollo. No incluye:
 
-No incluye:
+- hardening de seguridad para producción
+- optimizaciones de alto rendimiento
+- configuración específica para entornos productivos
 
-- hardening de seguridad
-- optimizaciones de producción
-- configuración de alto rendimiento
-
-Para producción se recomienda usar imágenes específicas optimizadas.
+Para producción se recomienda usar una imagen optimizada para ese propósito.
