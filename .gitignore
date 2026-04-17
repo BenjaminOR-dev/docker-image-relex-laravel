@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Env files
+.env
+.env.*
+
+# Docker temp
+*.pid
+
+# IDE
+.vscode
+.idea
