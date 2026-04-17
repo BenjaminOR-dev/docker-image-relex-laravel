@@ -1,4 +1,4 @@
-# Laravel Dev Image (PHP 8.3 + Node 20)
+# Laravel 12 Dev Image (PHP 8.3 + Node 20)
 
 Imagen Docker personalizada para desarrollo con Laravel 12.
 
