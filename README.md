@@ -60,7 +60,7 @@ services:
       - "host.docker.internal:host-gateway"
 ```
 
-Los ejemplos de esta guía asumen que el servicio se llama `app`.
+Los ejemplos de esta guía asumen que el servicio se llama `laravel`.
 
 ## Comandos útiles
 
@@ -78,62 +78,91 @@ docker compose logs -f laravel
 
 ### Entrar al contenedor
 
-Abrir una shell Bash:
+Para tareas del proyecto sobre `/var/www`, usa `devuser`. El entrypoint ajusta su UID y GID con `WWWUSER` y `WWWGROUP`, lo que ayuda a evitar archivos creados como `root` en el volumen montado.
 
-```bash
-docker compose exec laravel bash
-```
-
-Abrir una shell como el usuario de desarrollo configurado dentro del contenedor:
+Flujo recomendado: abrir una shell Bash como usuario de desarrollo y ejecutar los comandos desde dentro del contenedor:
 
 ```bash
 docker compose exec -u devuser laravel bash
 ```
 
-### Ejecutar Composer
-
-Instalar dependencias PHP:
+Una vez dentro, puedes usar comandos más simples como estos:
 
 ```bash
-docker compose exec laravel composer install
+composer install
+npm install
+php artisan migrate
+php artisan optimize:clear
+```
+
+Si necesitas una shell como root para tareas administrativas del contenedor:
+
+```bash
+docker compose exec laravel bash
+```
+
+### Ejecutar Composer
+
+Desde dentro del contenedor:
+
+```bash
+composer install
 ```
 
 Actualizar dependencias PHP:
 
 ```bash
-docker compose exec laravel composer update
+composer update
+```
+
+Si prefieres ejecutarlo sin entrar a la shell:
+
+```bash
+docker compose exec -u devuser laravel composer install
 ```
 
 ### Ejecutar npm
 
-Instalar dependencias frontend:
+Desde dentro del contenedor:
 
 ```bash
-docker compose exec laravel npm install
+npm install
 ```
 
 Levantar Vite en modo desarrollo:
 
 ```bash
-docker compose exec laravel npm run dev
+npm run dev
 ```
 
 Generar assets de producción:
 
 ```bash
-docker compose exec laravel npm run build
+npm run build
+```
+
+Si prefieres ejecutarlo sin entrar a la shell:
+
+```bash
+docker compose exec -u devuser laravel npm install
 ```
 
 ### Ejecutar Artisan
 
-Comandos Artisan comunes:
+Desde dentro del contenedor:
 
 ```bash
-docker compose exec laravel php artisan migrate
-docker compose exec laravel php artisan db:seed
-docker compose exec laravel php artisan optimize:clear
-docker compose exec laravel php artisan queue:work
-docker compose exec laravel php artisan tinker
+php artisan migrate
+php artisan db:seed
+php artisan optimize:clear
+php artisan queue:work
+php artisan tinker
+```
+
+Si prefieres ejecutarlo sin entrar a la shell:
+
+```bash
+docker compose exec -u devuser laravel php artisan migrate
 ```
 
 ### Instalar un proyecto Laravel nuevo
@@ -141,7 +170,13 @@ docker compose exec laravel php artisan tinker
 Si el directorio montado en `/var/www` está vacío, puedes crear un proyecto nuevo con:
 
 ```bash
-docker compose exec laravel composer create-project laravel/laravel . "12.*"
+composer create-project laravel/laravel . "12.*"
+```
+
+O directamente desde el host:
+
+```bash
+docker compose exec -u devuser laravel composer create-project laravel/laravel . "12.*"
 ```
 
 ### Ejecutar un comando puntual al arrancar el contenedor
