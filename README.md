@@ -43,7 +43,7 @@ docker build -t benjaminordev/relex-laravel:12-dev .
 
 ```yaml
 services:
-  app:
+  laravel:
     image: benjaminordev/relex-laravel:12-dev
     ports:
       - "8000:80"
@@ -58,6 +58,104 @@ services:
       XDEBUG_CLIENT_PORT: 9003
     extra_hosts:
       - "host.docker.internal:host-gateway"
+```
+
+Los ejemplos de esta guía asumen que el servicio se llama `app`.
+
+## Comandos útiles
+
+### Levantar la imagen
+
+```bash
+docker compose up -d --build
+```
+
+### Ver logs del contenedor
+
+```bash
+docker compose logs -f laravel
+```
+
+### Entrar al contenedor
+
+Abrir una shell Bash:
+
+```bash
+docker compose exec laravel bash
+```
+
+Abrir una shell como el usuario de desarrollo configurado dentro del contenedor:
+
+```bash
+docker compose exec -u devuser laravel bash
+```
+
+### Ejecutar Composer
+
+Instalar dependencias PHP:
+
+```bash
+docker compose exec laravel composer install
+```
+
+Actualizar dependencias PHP:
+
+```bash
+docker compose exec laravel composer update
+```
+
+### Ejecutar npm
+
+Instalar dependencias frontend:
+
+```bash
+docker compose exec laravel npm install
+```
+
+Levantar Vite en modo desarrollo:
+
+```bash
+docker compose exec laravel npm run dev
+```
+
+Generar assets de producción:
+
+```bash
+docker compose exec laravel npm run build
+```
+
+### Ejecutar Artisan
+
+Comandos Artisan comunes:
+
+```bash
+docker compose exec laravel php artisan migrate
+docker compose exec laravel php artisan db:seed
+docker compose exec laravel php artisan optimize:clear
+docker compose exec laravel php artisan queue:work
+docker compose exec laravel php artisan tinker
+```
+
+### Instalar un proyecto Laravel nuevo
+
+Si el directorio montado en `/var/www` está vacío, puedes crear un proyecto nuevo con:
+
+```bash
+docker compose exec laravel composer create-project laravel/laravel . "12.*"
+```
+
+### Ejecutar un comando puntual al arrancar el contenedor
+
+La imagen permite ejecutar comandos personalizados en lugar de iniciar Supervisor. Por ejemplo:
+
+```bash
+docker run --rm -it \
+  -e WWWUSER=1000 \
+  -e WWWGROUP=1000 \
+  -e TZ=America/Mexico_City \
+  -v $(pwd):/var/www \
+  benjaminordev/relex-laravel:12-dev \
+  php artisan about
 ```
 
 ## Variables de entorno principales
